@@ -29,9 +29,29 @@ class BillingReceiveConfirmationServiceTest {
 
     @Test
     void testUnknownReceiveIsNotRetried() {
-        SecureHttpClient client = failingClient(new InvalidRequestException(new RuntimeException("no receive"), 400))
+        SecureHttpClient client = failingClient(new InvalidRequestException(new RuntimeException("no receive"), 422))
 
         new BillingReceiveConfirmationService(BILLING_URL, client).confirm("cs_test_unknown")
+    }
+
+    @Test
+    void testMalformedRequestPropagatesSoTheContractBreakIsVisible() {
+        SecureHttpClient client = failingClient(new InvalidRequestException(new RuntimeException("sessionId is required"), 400))
+
+        InvalidRequestException e = assertThrows(InvalidRequestException) {
+            new BillingReceiveConfirmationService(BILLING_URL, client).confirm("cs_test_billing")
+        }
+        assert e.statusCode == 400
+    }
+
+    @Test
+    void testMissingRoutePropagatesSoTheContractBreakIsVisible() {
+        SecureHttpClient client = failingClient(new InvalidRequestException(new RuntimeException("not found"), 404))
+
+        InvalidRequestException e = assertThrows(InvalidRequestException) {
+            new BillingReceiveConfirmationService(BILLING_URL, client).confirm("cs_test_billing")
+        }
+        assert e.statusCode == 404
     }
 
     @Test

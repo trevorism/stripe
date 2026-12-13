@@ -16,7 +16,7 @@ class BillingReceiveConfirmationService implements ReceiveConfirmationService {
     private static final Logger log = LoggerFactory.getLogger(BillingReceiveConfirmationService)
 
     static final String CONFIRM_PATH = "/api/payment/stripe/confirm"
-    static final int UNKNOWN_RECEIVE_STATUS = 400
+    static final int UNKNOWN_RECEIVE_STATUS = 422
 
     private final String billingUrl
     private final SecureHttpClient appHttpClient

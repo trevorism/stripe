@@ -5,6 +5,8 @@ import com.stripe.model.checkout.Session
 import com.stripe.param.checkout.SessionCreateParams
 import com.trevorism.PropertiesProvider
 import com.trevorism.model.PaymentRequest
+import com.trevorism.model.StripeCallbackEventDataObject
+import com.trevorism.model.types.OriginServiceType
 import io.micronaut.core.annotation.Nullable
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.MediaType
@@ -37,6 +39,7 @@ class SendPaymentController {
             log.warn("Failed payment attempt of ${paymentRequest.dollars}")
             throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Unable to process; insufficient funds for payment")
         }
+        Map<String, String> sessionMetadata = createSessionMetadata(paymentRequest)
 
         ProductData productData = ProductData.builder().setName(paymentRequest.name).build()
         SessionCreateParams.LineItem.PriceData priceData = builder()
@@ -59,9 +62,21 @@ class SendPaymentController {
                 .setCancelUrl(paymentRequest.failureCallbackUrl)
                 .addLineItem(lineItem)
                 .setPaymentIntentData(paymentIntentData)
+                .putAllMetadata(sessionMetadata)
 
         Session session = Session.create(builder.build())
         return [id: session.getId(), url: session.getUrl()]
+    }
+
+    static Map<String, String> createSessionMetadata(PaymentRequest paymentRequest) {
+        String originService = paymentRequest?.originService
+        if (!originService) {
+            return [:]
+        }
+        if (!(originService in OriginServiceType.ALL)) {
+            throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Unable to process; unknown origin service")
+        }
+        return [(StripeCallbackEventDataObject.ORIGIN_SERVICE_METADATA_KEY): originService]
     }
 
     static Map<String, String> createIdentityMetadata(Authentication authentication) {

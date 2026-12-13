@@ -6,6 +6,7 @@ class BillingEvent {
     static final String CHECKOUT_SESSION_OBJECT = "checkout.session"
     static final String PAID_PAYMENT_STATUS = "paid"
     static final String SUBSCRIPTION_MODE = "subscription"
+    static final String PAYMENT_MODE = "payment"
 
     String id
     String userId

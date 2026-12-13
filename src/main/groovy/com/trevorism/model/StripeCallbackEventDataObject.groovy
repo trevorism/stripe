@@ -1,6 +1,9 @@
 package com.trevorism.model
 
 class StripeCallbackEventDataObject {
+
+    static final String ORIGIN_SERVICE_METADATA_KEY = "originService"
+
     String id
     String object
     long created
@@ -13,5 +16,10 @@ class StripeCallbackEventDataObject {
     String subscription
     Map metadata
 
-
+    boolean isPaidPaymentCheckoutFrom(String originService) {
+        return object == BillingEvent.CHECKOUT_SESSION_OBJECT &&
+                mode == BillingEvent.PAYMENT_MODE &&
+                payment_status == BillingEvent.PAID_PAYMENT_STATUS &&
+                metadata?.get(ORIGIN_SERVICE_METADATA_KEY) == originService
+    }
 }

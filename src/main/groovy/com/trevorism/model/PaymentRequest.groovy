@@ -6,5 +6,6 @@ class PaymentRequest {
     double dollars
     String successCallbackUrl = "https://trevorism.com"
     String failureCallbackUrl = "https://trevorism.com/contact"
+    String originService
 
 }

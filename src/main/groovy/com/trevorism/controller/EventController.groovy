@@ -6,7 +6,10 @@ import com.stripe.net.Webhook
 import com.trevorism.PropertiesProvider
 import com.trevorism.model.BillingEvent
 import com.trevorism.model.StripeCallbackEvent
+import com.trevorism.model.StripeCallbackEventDataObject
+import com.trevorism.model.types.OriginServiceType
 import com.trevorism.service.BillingEventService
+import com.trevorism.service.ReceiveConfirmationService
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.MediaType
@@ -29,6 +32,8 @@ class EventController {
     private PropertiesProvider propertiesProvider
     @Inject
     BillingEventService billingEventService
+    @Inject
+    ReceiveConfirmationService receiveConfirmationService
 
     @Tag(name = "Billing Event Operations")
     @Operation(summary = "Handle Stripe payment callback")
@@ -39,6 +44,12 @@ class EventController {
         validateStripeEvent(request, payload)
 
         StripeCallbackEvent stripeCallback = gson.fromJson(payload, StripeCallbackEvent)
+        StripeCallbackEventDataObject data = stripeCallback?.data?.object
+        if (data?.isPaidPaymentCheckoutFrom(OriginServiceType.BILLING)) {
+            receiveConfirmationService.confirm(data.id)
+            return true
+        }
+
         BillingEvent billingEvent = BillingEvent.from(stripeCallback)
         if(!billingEvent){
             log.debug("Ignoring event of type: ${stripeCallback?.data?.object?.object}")

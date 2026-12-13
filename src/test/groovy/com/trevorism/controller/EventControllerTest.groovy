@@ -3,6 +3,7 @@ package com.trevorism.controller
 import com.trevorism.PropertiesProvider
 import com.trevorism.model.BillingEvent
 import com.trevorism.service.BillingEventService
+import com.trevorism.service.ReceiveConfirmationService
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.exceptions.HttpStatusException
@@ -16,6 +17,55 @@ class EventControllerTest {
     private static final String ENDPOINT_SECRET = "whsec_acceptance_only_test_secret"
 
     private List<BillingEvent> recorded = []
+    private List<String> confirmedSessions = []
+
+    @Test
+    void testSignedBillingPaymentSessionIsForwardedToBillingAndNotRecorded() {
+        EventController controller = buildController()
+        String payload = eventPayload(billingSession("paid"))
+
+        assert controller.processStripeEvent(signedRequest(payload))
+
+        assert confirmedSessions == ["cs_test_billing"]
+        assert recorded.isEmpty()
+    }
+
+    @Test
+    void testUnpaidBillingPaymentSessionIsNotForwarded() {
+        EventController controller = buildController()
+        String payload = eventPayload(billingSession("unpaid"))
+
+        assert !controller.processStripeEvent(signedRequest(payload))
+
+        assert confirmedSessions.isEmpty()
+        assert recorded.isEmpty()
+    }
+
+    @Test
+    void testSubscriptionSessionIsNeverForwardedToBilling() {
+        EventController controller = buildController()
+        String payload = eventPayload(subscriptionSession().replace('"tenantId"', '"originService": "billing", "tenantId"'))
+
+        assert controller.processStripeEvent(signedRequest(payload))
+
+        assert confirmedSessions.isEmpty()
+        assert recorded.size() == 1
+    }
+
+    @Test
+    void testBillingConfirmationFailurePropagatesSoStripeRetriesTheEvent() {
+        EventController controller = buildController()
+        controller.receiveConfirmationService = [confirm: { String sessionId ->
+            throw new RuntimeException("billing unavailable")
+        }] as ReceiveConfirmationService
+
+        try {
+            controller.processStripeEvent(signedRequest(eventPayload(billingSession("paid"))))
+            assert false
+        } catch (RuntimeException e) {
+            assert e.message == "billing unavailable"
+        }
+    }
 
     @Test
     void testSignedSubscriptionSessionIsRecordedWithTheIdentityMetadata() {
@@ -38,6 +88,7 @@ class EventControllerTest {
 
         assert !controller.processStripeEvent(signedRequest(payload))
         assert recorded.isEmpty()
+        assert confirmedSessions.isEmpty()
     }
 
     @Test
@@ -155,6 +206,9 @@ class EventControllerTest {
             recorded << event
             return event
         }] as BillingEventService
+        controller.receiveConfirmationService = [confirm: { String sessionId ->
+            confirmedSessions << sessionId
+        }] as ReceiveConfirmationService
         return controller
     }
 
@@ -210,6 +264,20 @@ class EventControllerTest {
       "metadata": { "userId": "5154038974775296" },
       "mode": "payment",
       "payment_status": "paid",
+      "status": "complete"
+    }"""
+    }
+
+    private static String billingSession(String paymentStatus) {
+        return """{
+      "id": "cs_test_billing",
+      "object": "checkout.session",
+      "amount_total": 2500,
+      "created": 1719785270,
+      "currency": "usd",
+      "metadata": { "originService": "billing" },
+      "mode": "payment",
+      "payment_status": "${paymentStatus}",
       "status": "complete"
     }"""
     }

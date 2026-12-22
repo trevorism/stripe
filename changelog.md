@@ -1,3 +1,8 @@
+## 1.3.0
+
+Verify access tokens with the shared `TokenVerifier` (micronaut-utility-beans 2.3.0): RS256 tokens signed by a key in
+auth's published key set are accepted alongside legacy HS512 tokens, which still need `signingKey`.
+
 ## 1.2.0
 
 Streamline the subscription process for billing tenants.

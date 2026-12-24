@@ -63,7 +63,7 @@ dependencies {
 
     implementation 'com.google.code.gson:gson:2.15.0'
     implementation 'com.stripe:stripe-java:33.0.0'
-    implementation 'com.trevorism:micronaut-utility-beans:3.0.1'
+    implementation 'com.trevorism:micronaut-utility-beans:3.0.2'
     implementation ('com.trevorism:datastore-client:4.2.1'){
         exclude module:"slf4j-nop"
     }

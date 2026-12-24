@@ -1,6 +1,8 @@
 runtime: java25
 service: stripe
 entrypoint: java -jar stripe-all.jar
+automatic_scaling:
+  max_concurrent_requests: 20
 handlers:
   - url: /.*
     secure: always

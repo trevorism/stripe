@@ -1,3 +1,8 @@
+## 1.8.1
+
+Type-check the classes that call the Stripe SDK at compile time, so an SDK upgrade that removes or renames a method
+fails the build instead of failing at runtime. No runtime change.
+
 ## 1.8.0
 
 Upgrade stripe-java from 33.0.0 to 35.0.0, which pins Stripe API version `2026-12-16.endive`. Checkout sessions now

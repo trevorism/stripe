@@ -1,7 +1,9 @@
 package com.trevorism.model
 
 import com.stripe.model.Subscription
+import groovy.transform.TypeChecked
 
+@TypeChecked
 class BillingSubscription {
     String customerId
     String subscriptionId

@@ -1,15 +1,49 @@
 package com.trevorism.controller
 
 import com.stripe.model.Subscription
+import com.stripe.param.checkout.SessionCreateParams
 import com.trevorism.model.BillingSubscription
+import com.trevorism.model.PaymentRequest
 import com.trevorism.model.PortalRequest
 import com.trevorism.service.BillingEventService
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.exceptions.HttpStatusException
 import io.micronaut.security.authentication.Authentication
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 
 class SubscriptionControllerTest {
+
+    @ParameterizedTest
+    @CsvSource([
+            "10.00, 1000",
+            "1.15, 115",
+            "2.30, 230",
+            "8.45, 845",
+            "20.15, 2015",
+            "4.99, 499"
+    ])
+    void testMonthlyLineItemChargesTheExactCentAmount(double dollars, long expectedCents) {
+        SessionCreateParams.LineItem.PriceData priceData =
+                SubscriptionController.createMonthlyPriceData(new PaymentRequest(name: "membership", dollars: dollars))
+
+        assert priceData.unitAmount == expectedCents
+        assert priceData.currency == "usd"
+        assert priceData.recurring.interval == SessionCreateParams.LineItem.PriceData.Recurring.Interval.MONTH
+    }
+
+    @Test
+    void testCreateSessionRejectsAnAmountOtherThanTheSubscriptionPrice() {
+        SubscriptionController controller = new SubscriptionController()
+
+        try {
+            controller.createSession(new PaymentRequest(name: "membership", dollars: 9.99), { } as Authentication)
+            assert false
+        } catch (HttpStatusException e) {
+            assert e.status == HttpStatus.BAD_REQUEST
+        }
+    }
 
     @Test
     void testGetSubscription() {

@@ -14,6 +14,7 @@ import com.trevorism.model.StripeCallbackEvent
 import com.trevorism.secure.Roles
 import com.trevorism.secure.Secure
 import com.trevorism.service.BillingEventService
+import groovy.transform.TypeChecked
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.MediaType
@@ -31,6 +32,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import static com.stripe.param.checkout.SessionCreateParams.LineItem.PriceData.*
 
+@TypeChecked
 @Controller("/api/subscription")
 class SubscriptionController {
 

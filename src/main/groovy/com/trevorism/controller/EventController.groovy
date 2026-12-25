@@ -10,6 +10,7 @@ import com.trevorism.model.StripeCallbackEventDataObject
 import com.trevorism.model.types.OriginServiceType
 import com.trevorism.service.BillingEventService
 import com.trevorism.service.ReceiveConfirmationService
+import groovy.transform.TypeChecked
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.MediaType
@@ -22,6 +23,7 @@ import jakarta.inject.Inject
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+@TypeChecked
 @Controller("/api/billing")
 class EventController {
 

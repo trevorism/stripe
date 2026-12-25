@@ -21,11 +21,13 @@ import com.trevorism.https.token.ObtainTokenFromParameter
 import com.trevorism.model.BillingEvent
 import com.trevorism.model.BillingSubscription
 import com.trevorism.model.InternalTokenRequest
+import groovy.transform.TypeChecked
 import io.micronaut.security.authentication.Authentication
 import jakarta.inject.Inject
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+@TypeChecked
 @jakarta.inject.Singleton
 class StoreBillingEventService implements BillingEventService {
 

@@ -7,6 +7,7 @@ import com.trevorism.PropertiesProvider
 import com.trevorism.model.PaymentRequest
 import com.trevorism.model.StripeCallbackEventDataObject
 import com.trevorism.model.types.OriginServiceType
+import groovy.transform.TypeChecked
 import io.micronaut.core.annotation.Nullable
 import io.micronaut.http.HttpStatus
 import io.micronaut.http.MediaType
@@ -22,6 +23,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import static com.stripe.param.checkout.SessionCreateParams.LineItem.PriceData.*
 
+@TypeChecked
 @Controller("/api/payment")
 class SendPaymentController {
 

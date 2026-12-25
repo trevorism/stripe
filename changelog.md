@@ -1,3 +1,8 @@
+## 1.8.0
+
+Upgrade stripe-java from 33.0.0 to 35.0.0, which pins Stripe API version `2026-12-16.endive`. Checkout sessions now
+name card payments through `allowedPaymentMethodTypes`, because 34.0.0 removed `paymentMethodTypes`.
+
 ## 1.7.0
 
 Use micronaut-utility-beans 3.0.3 (micronaut-security-utils 4.1.0): a request whose token arrives while a cold instance

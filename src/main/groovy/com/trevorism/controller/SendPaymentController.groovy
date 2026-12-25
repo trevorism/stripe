@@ -56,7 +56,7 @@ class SendPaymentController {
                 .build()
 
         SessionCreateParams.Builder builder = SessionCreateParams.builder()
-                .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
+                .addAllowedPaymentMethodType(SessionCreateParams.AllowedPaymentMethodType.CARD)
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setSuccessUrl(paymentRequest.successCallbackUrl)
                 .setCancelUrl(paymentRequest.failureCallbackUrl)

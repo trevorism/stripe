@@ -7,6 +7,7 @@ import com.trevorism.PropertiesProvider
 import com.trevorism.model.PaymentRequest
 import com.trevorism.model.StripeCallbackEventDataObject
 import com.trevorism.model.types.OriginServiceType
+import com.trevorism.service.PaymentAmountConverter
 import groovy.transform.TypeChecked
 import io.micronaut.core.annotation.Nullable
 import io.micronaut.http.HttpStatus
@@ -43,12 +44,7 @@ class SendPaymentController {
         }
         Map<String, String> sessionMetadata = createSessionMetadata(paymentRequest)
 
-        ProductData productData = ProductData.builder().setName(paymentRequest.name).build()
-        SessionCreateParams.LineItem.PriceData priceData = builder()
-                .setCurrency("usd")
-                .setUnitAmount((long) (paymentRequest.dollars * 100))
-                .setProductData(productData)
-                .build()
+        SessionCreateParams.LineItem.PriceData priceData = createPriceData(paymentRequest)
         SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
                 .setQuantity(1L)
                 .setPriceData(priceData)
@@ -68,6 +64,15 @@ class SendPaymentController {
 
         Session session = Session.create(builder.build())
         return [id: session.getId(), url: session.getUrl()]
+    }
+
+    static SessionCreateParams.LineItem.PriceData createPriceData(PaymentRequest paymentRequest) {
+        ProductData productData = ProductData.builder().setName(paymentRequest.name).build()
+        return builder()
+                .setCurrency("usd")
+                .setUnitAmount(PaymentAmountConverter.dollarsToCents(paymentRequest.dollars))
+                .setProductData(productData)
+                .build()
     }
 
     static Map<String, String> createSessionMetadata(PaymentRequest paymentRequest) {

@@ -14,6 +14,7 @@ import com.trevorism.model.StripeCallbackEvent
 import com.trevorism.secure.Roles
 import com.trevorism.secure.Secure
 import com.trevorism.service.BillingEventService
+import com.trevorism.service.PaymentAmountConverter
 import groovy.transform.TypeChecked
 import io.micronaut.http.HttpRequest
 import io.micronaut.http.HttpStatus
@@ -54,13 +55,7 @@ class SubscriptionController {
             throw new HttpStatusException(HttpStatus.BAD_REQUEST, "Unable to process; insufficient funds for payment")
         }
 
-        ProductData productData = ProductData.builder().setName(paymentRequest.name).build()
-        SessionCreateParams.LineItem.PriceData priceData = builder()
-                .setCurrency("usd")
-                .setUnitAmount((long) (paymentRequest.dollars * 100))
-                .setRecurring(new Recurring.Builder().setInterval(Recurring.Interval.MONTH).setIntervalCount(1).build())
-                .setProductData(productData)
-                .build()
+        SessionCreateParams.LineItem.PriceData priceData = createMonthlyPriceData(paymentRequest)
         SessionCreateParams.LineItem lineItem = SessionCreateParams.LineItem.builder()
                 .setQuantity(1L)
                 .setPriceData(priceData)
@@ -81,6 +76,16 @@ class SubscriptionController {
 
         Session session = Session.create(builder.build())
         return [id: session.getId(), url: session.getUrl()]
+    }
+
+    static SessionCreateParams.LineItem.PriceData createMonthlyPriceData(PaymentRequest paymentRequest) {
+        ProductData productData = ProductData.builder().setName(paymentRequest.name).build()
+        return builder()
+                .setCurrency("usd")
+                .setUnitAmount(PaymentAmountConverter.dollarsToCents(paymentRequest.dollars))
+                .setRecurring(new Recurring.Builder().setInterval(Recurring.Interval.MONTH).setIntervalCount(1).build())
+                .setProductData(productData)
+                .build()
     }
 
     @Tag(name = "Subscription Operations")
